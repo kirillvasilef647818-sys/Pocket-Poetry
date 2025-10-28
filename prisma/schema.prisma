@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  role      Role     @default(READER)
+  favorites Favorite[]
+  collections Collection[] @relation("CollectionOwner")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Role {
+  READER
+  CURATOR
+  EDUCATOR
+  ADMIN
+}
+
+model Poet {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  bio       String?
+  poems     Poem[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Poem {
+  id        String   @id @default(cuid())
+  title     String
+  slug      String   @unique
+  body      String
+  language  String   @default("en")
+  form      String?
+  tags      String[]
+  poet      Poet?    @relation(fields: [poetId], references: [id])
+  poetId    String?
+  rights    Rights   @default(ORIGINAL)
+  status    Status   @default(PUBLISHED)
+  competition Competition? @relation(fields: [competitionId], references: [id])
+  competitionId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Rights {
+  PUBLIC_DOMAIN
+  LICENSED
+  ORIGINAL
+}
+
+enum Status {
+  PUBLISHED
+  UNDER_REVIEW
+  REJECTED
+  DRAFT
+}
+
+model Collection {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String?
+  visibility  Visibility @default(PUBLIC)
+  owner       User     @relation("CollectionOwner", fields: [ownerId], references: [id])
+  ownerId     String
+  items       CollectionItem[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model CollectionItem {
+  id            String   @id @default(cuid())
+  collection    Collection @relation(fields: [collectionId], references: [id])
+  collectionId  String
+  poem          Poem     @relation(fields: [poemId], references: [id])
+  poemId        String
+  createdAt     DateTime @default(now())
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+  CLASS
+}
+
+model Favorite {
+  id        String @id @default(cuid())
+  user      User   @relation(fields: [userId], references: [id])
+  userId    String
+  poem      Poem   @relation(fields: [poemId], references: [id])
+  poemId    String
+  createdAt DateTime @default(now())
+  @@unique([userId, poemId])
+}
+
+model Competition {
+  id           String   @id @default(cuid())
+  title        String
+  slug         String   @unique
+  theme        String?
+  description  String?
+  startAt      DateTime
+  endAt        DateTime
+  maxSubmissionsPerUser Int @default(1)
+  allowedLanguages String[]
+  requiredTags String[]
+  prizeDescription String?
+  visibility   Visibility @default(PUBLIC)
+  entries      CompetitionEntry[]
+  createdBy    User?    @relation(fields: [createdById], references: [id])
+  createdById  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model CompetitionEntry {
+  id            String   @id @default(cuid())
+  competition   Competition @relation(fields: [competitionId], references: [id])
+  competitionId String
+  poem          Poem     @relation(fields: [poemId], references: [id])
+  poemId        String
+  submittedBy   User     @relation(fields: [submittedById], references: [id])
+  submittedById String
+  moderationState ModerationState @default(UNDER_REVIEW)
+  submittedAt   DateTime @default(now())
+}
+
+enum ModerationState {
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}

@@ -1,0 +1,4 @@
+# Replace YOURDOMAIN.com with your real domain (or use :80 for testing on IP)
+YOURDOMAIN.com {
+  reverse_proxy web:3000
+}

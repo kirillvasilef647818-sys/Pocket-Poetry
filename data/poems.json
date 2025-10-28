@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "hope-is-the-thing-with-feathers",
+    "title": "“Hope” is the thing with feathers —",
+    "body": "“Hope” is the thing with feathers —\\nThat perches in the soul —\\nAnd sings the tune without the words —\\nAnd never stops — at all —",
+    "tags": [
+      "hope",
+      "nature"
+    ],
+    "poet": {
+      "name": "Emily Dickinson",
+      "slug": "emily-dickinson"
+    }
+  },
+  {
+    "slug": "st-patricks-day-green",
+    "title": "Green",
+    "body": "Green is the hush of clover lanes,\\nA whisper spun in rainy reins...",
+    "tags": [
+      "festival",
+      "st-patricks-day"
+    ],
+    "poet": {
+      "name": "Aoife Byrne",
+      "slug": "aoife-byrne"
+    }
+  }
+]
